@@ -1,0 +1,55 @@
+# Builds the website, tests it, and puts it online with GitHub Pages.
+name: website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.online.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+          scope: '@geeth.io'
+      # Geeth Theme is a private package. If this fails, the website that is online stays as it is.
+      - name: Install the packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::The secret NPM_TOKEN is missing. The README says how to make it, under Putting it online."
+            exit 1
+          fi
+          npm ci || { echo "::error::If npm did not find or allow @geeth.io/theme, NPM_TOKEN needs a new token that can read it."; exit 1; }
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+        id: pages
+      # The folder the website is in: / with a domain of its own, /<repository>/ without one.
+      - run: npm run online
+        env:
+          BASE: ${{ steps.pages.outputs.base_path }}/
+      - run: node tools/tell.ts
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/website/browser
+      - uses: actions/deploy-pages@v4
+        id: online

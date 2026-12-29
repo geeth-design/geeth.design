@@ -1,0 +1,10 @@
+// What the website takes from Geeth Theme: the colors, shapes and typefaces of every theme, the panel and its icons.
+// The website's own look is Calmdraft, the studio's theme. styles.css holds what only this website has.
+@use '@geeth.io/theme/scss/config' with (
+  $font-folder: '@geeth.io/theme/fonts/'
+);
+@use '@geeth.io/theme/scss/themes';
+@use '@geeth.io/theme/scss/base/typefaces';
+@use '@geeth.io/theme/scss/components/icons';
+@use '@geeth.io/theme/scss/components/theme-picker';
+@use '@geeth.io/theme/scss/themes/effects';

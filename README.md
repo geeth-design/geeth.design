@@ -1,0 +1,55 @@
+# geeth.design
+
+The website of Geeth Design: what the studio does, for people who have not opened it yet.
+Two pages, made ahead of time, and served by GitHub Pages:
+
+- **Home** (`/`): what the studio is, the six big parts, plans, 3D and the AI up close, the devices it works on, and how a house gets made.
+- **Features** (`/features`): every feature, in twelve parts, each with its own address (`/features#three-d`).
+
+It uses [Geeth Theme](https://github.com/geeth-core/theme) (`@geeth.io/theme`) for its colors, type and the theme menu in the top right, and starts in the studio's own look, Calmdraft.
+
+## Working on it
+
+```sh
+npm install      # needs an npm token that can read @geeth.io/theme (it is private)
+npm start        # http://localhost:4200, reloads on every change
+npm run build    # the finished website, in dist/website/browser
+npm test         # looks at the finished website: run it after npm run build
+```
+
+| Where | What |
+|---|---|
+| `src/app/pages/feature-list.ts` | Every feature the website names. Change the studio, change this. |
+| `src/app/pages/home.ts` | The home page and its drawings |
+| `src/app/pages/features.ts` | The features page |
+| `src/app/parts/mark.ts`, `public/favicon.svg`, `public/logo.svg` | The mark |
+| `src/app/parts/icons.ts` | The website's own icons |
+| `src/styles.css` | The website's styles, all from the theme's tokens (`--g-*`) |
+| `tools/` | `licences.ts` writes licences.txt; `online.ts` gets it ready for GitHub Pages; `tell.ts` runs the tests on GitHub |
+
+## The mark
+
+A **G drawn as a floor plan**: the letter is a wall, the bar of the G goes into the room, and a door
+in the studio's blue opens on the right, with its swing drawn the way a plan draws one. It works
+from 16 pixels up and on light and dark.
+
+- `public/favicon.svg`: the mark alone, 32 × 32.
+- `public/logo.svg`: the mark with the name.
+- In the website: `<gd-mark [size]="32" />`.
+
+## Putting it online
+
+`.github/workflows/website.yml` builds, tests and publishes `main` with GitHub Pages; `check.yml` builds and tests every other branch.
+
+1. In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → New repository secret**: `NPM_TOKEN`, a read-only
+   npm token that can read `@geeth.io/theme`.
+3. For the address geeth.design: under **Settings → Pages → Custom domain** enter `geeth.design`, and
+   at the domain's DNS add the GitHub Pages records (A records for the bare domain, or a CNAME for `www`).
+   The workflow then builds for `/` by itself; without a domain it builds for `/<repository>/`.
+
+## Rights
+
+Copyright 2026 Geeth LLC. All rights reserved. The code, texts, drawings, icons and the mark are
+proprietary; see `NOTICE.txt`. The typefaces and npm packages it uses keep their own licences, which
+`npm run build` gathers in `licences.txt` on the website.

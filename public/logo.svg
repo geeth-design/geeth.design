@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 214 40" role="img" aria-label="Geeth Design">
+  <!-- The logo of Geeth Design, (c) 2026 Geeth LLC: the mark (a G drawn as a floor plan) and the name. -->
+  <g transform="translate(4 4)">
+  <rect width="32" height="32" rx="7" fill="#1f2430"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="#ffffff" stroke-opacity="0.09"/>
+  <path d="M19 8.5H6.5V23.5H19V16H13" fill="none" stroke="#f0f1f4" stroke-width="2.6" stroke-linecap="square"/>
+  <path d="M19 16H26.5" fill="none" stroke="#4d8eff" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M26.5 16A7.5 7.5 0 0 0 19 8.5" fill="none" stroke="#4d8eff" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+  <text x="46" y="27.5" font-family="'Red Hat Display', 'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="700" fill="#1f2430" letter-spacing="-0.3">Geeth <tspan fill="#2b7fff">Design</tspan></text>
+</svg>
