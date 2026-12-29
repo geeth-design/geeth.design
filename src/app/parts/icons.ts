@@ -26,5 +26,7 @@ export const PATHS: Record<string, string> = {
   business: 'M3 6.5h18v11H3z M6.5 10.5h5.5 M6.5 13.5h4 M15 9.5h3v3h-3z',
   boards: 'M3.5 4.5h17v15h-17z M9.2 4.5v15 M14.8 4.5v15 M5.4 7.5h2 M5.4 10h2 M11 7.5h2 M16.6 7.5h2 M16.6 10h2 M16.6 12.5h2',
   kids: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z',
+  video: 'M3.5 6h12v12h-12z M15.5 10.5 21 7.5v9l-5.5-3',
+  audio: 'M4 10v4 M8 7v10 M12 4v16 M16 8v8 M20 11v2',
   coming: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z M12 7.5V12l3 2',
 };

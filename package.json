@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "ng serve",
-    "build": "ng build && node tools/licences.ts",
+    "build": "ng build && node tools/seo.ts && node tools/licences.ts",
     "online": "node tools/online.ts",
     "test": "node --test test/*.test.ts"
   },

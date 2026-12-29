@@ -5,6 +5,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { POSTS } from '../src/app/blog/posts.ts';
+import { COMPANY, SITES, STUDIO } from '../src/app/company.ts';
 import { COMING, GROUPS, WORKSPACES } from '../src/app/pages/feature-list.ts';
 import { PATHS } from '../src/app/parts/icons.ts';
 
@@ -17,7 +19,7 @@ const pages = readdirSync(site, { recursive: true, encoding: 'utf8' })
 const read = (page: string) => readFileSync(join(site, page, 'index.html'), 'utf8');
 
 test('every page is made ahead, with its own title and description', () => {
-  assert.deepEqual(pages.sort(), ['', 'features']);
+  assert.deepEqual(pages.sort(), ['', 'blog', ...POSTS.map((post) => `blog/${post.slug}`), 'company', 'features'].sort());
   assert.ok(existsSync(join(site, '404', 'index.html')) || existsSync(join(site, '404.html')), 'the page for a wrong address');
   const titles = new Set<string>();
   for (const page of pages) {
@@ -35,7 +37,7 @@ test('every link inside of the website leads somewhere', () => {
   let count = 0;
   for (const page of pages) {
     for (const [, address] of read(page).matchAll(/<a [^>]*?href="([^"]+)"/g)) {
-      if (/^(https:|mailto:)/.test(address!)) continue;
+      if (/^(https:|mailto:|tel:)/.test(address!)) continue;
       const { pathname, hash } = new URL(address!, `http://x${base}`);
       assert.ok(pathname.startsWith(base) || pathname + '/' === base, `${page} links to ${address}`);
       const file = join(site, pathname.slice(base.length));
@@ -48,10 +50,11 @@ test('every link inside of the website leads somewhere', () => {
   assert.ok(count > 30, `only ${count} links`);
 });
 
-test('the links out of the website go only to the studio', () => {
+test('the links out of the website go only to the studio and the company’s own websites', () => {
+  const sisters = SITES.filter((one) => !one.here).map((one) => one.url);
   for (const page of pages) {
-    for (const [, address] of read(page).matchAll(/<a [^>]*?href="(https:[^"]+)"/g)) {
-      assert.ok(address!.startsWith('https://studio.geeth.design'), `${page} links to ${address}`);
+    for (const [, address] of read(page).matchAll(/<a [^>]*?href="(https?:[^"]+)"/g)) {
+      assert.ok(address!.startsWith(STUDIO) || sisters.includes(address!), `${page} links to ${address}`);
     }
   }
 });
@@ -74,8 +77,13 @@ test('search engines and link cards find what they need', () => {
     assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${name} has one main heading`);
     const data = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
     assert.ok(data, `${name} has structured data`);
-    const graph = JSON.parse(data!)['@graph'] as { '@type': string }[];
-    assert.deepEqual(graph.map((one) => one['@type']), ['Organization', 'WebSite', 'WebApplication']);
+    assert.equal((html.match(/application\/ld\+json/g) ?? []).length, 1, `${name} has it once`);
+    const graph = JSON.parse(data!)['@graph'] as Record<string, any>[];
+    const types = graph.map((one) => String(one['@type']));
+    for (const type of ['Organization', 'WebSite', 'WebApplication,SoftwareApplication']) assert.ok(types.includes(type), `${name}: ${type}`);
+    assert.equal(graph[0]!['address'].streetAddress, COMPANY.street);
+    assert.equal(types.includes('BreadcrumbList'), page !== '', `${name}: breadcrumbs`);
+    assert.equal(types.includes('BlogPosting'), page.startsWith('blog/'), `${name}: BlogPosting`);
   }
   assert.match(read('404'), /<meta name="robots" content="noindex/, 'the 404 page is not to be found');
   const sitemap = readFileSync(join(site, 'sitemap.xml'), 'utf8');
@@ -112,6 +120,50 @@ test('the features page shows every feature, and each part has its own drawing',
   for (const next of COMING) assert.ok(html.includes(ESCAPE(next.name)), next.name);
   const count = GROUPS.reduce((sum, group) => sum + group.items.length, 0);
   assert.ok(html.includes(`${count} features`), `the page says how many: ${count}`);
+});
+
+const file = (name: string) => readFileSync(join(site, name), 'utf8');
+const address = () => /<meta name="site-address" content="([^"]+)\/"/.exec(read(''))![1]!;
+
+test('every post is its own page, and is in the sitemap, the feed and the files for AI assistants', () => {
+  const root = address();
+  const [sitemap, feed, short, full] = ['sitemap.xml', 'blog/feed.xml', 'llms.txt', 'llms-full.txt'].map(file);
+  assert.ok(POSTS.length >= 4 && POSTS.length <= 6);
+  for (const post of POSTS) {
+    const url = `${root}/blog/${post.slug}/`;
+    const html = read(`blog/${post.slug}`);
+    assert.ok(html.includes(ESCAPE(post.title)) && html.includes('min read') && html.includes('Geeth LLC'), post.slug);
+    assert.match(post.date, /^2026-12-\d\d$/);
+    assert.ok(sitemap!.includes(`<loc>${url}</loc>`), `sitemap: ${post.slug}`);
+    assert.ok(feed!.includes(`<link>${url}</link>`), `feed: ${post.slug}`);
+    assert.ok(short!.includes(`](${url})`), `llms.txt: ${post.slug}`);
+    for (const block of post.body) if ('p' in block) assert.ok(full!.includes(block.p), `llms-full.txt: ${post.slug}`);
+  }
+  assert.match(feed!, /^<\?xml[^>]*\?>\s*<rss version="2\.0"/);
+  assert.equal((feed!.match(/<item>/g) ?? []).length, POSTS.length);
+  assert.match(short!, /^# Geeth Design\n\n> /, 'llms.txt as llmstxt.org has it');
+  for (const group of GROUPS) assert.ok(full!.includes(group.name), `llms-full.txt: ${group.name}`);
+  assert.ok(full!.includes(COMPANY.street) && !/<[a-z/]/i.test(full!), 'llms-full.txt is plain Markdown');
+  assert.match(read(''), /<link rel="alternate" type="application\/rss\+xml"[^>]*href="blog\/feed\.xml"/);
+});
+
+test('robots.txt welcomes the search engines and AI assistants by name', () => {
+  const robots = file('robots.txt');
+  for (const agent of ['Googlebot', 'Bingbot', 'Applebot', 'Applebot-Extended', 'Google-Extended', 'GPTBot', 'OAI-SearchBot',
+    'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'CCBot', 'Amazonbot',
+    'meta-externalagent', 'DuckAssistBot', 'MistralAI-User', 'YouBot', '*']) {
+    assert.ok(robots.includes(`User-agent: ${agent}\nAllow: /\n`), agent);
+  }
+  assert.ok(!robots.includes('Disallow'));
+});
+
+test('the company is named, with its address, on every page', () => {
+  for (const page of pages) {
+    const html = read(page);
+    for (const wanted of [COMPANY.legalName, COMPANY.street, COMPANY.email, ...SITES.filter((one) => !one.here).map((one) => one.url)]) {
+      assert.ok(html.includes(wanted), `${page || 'home'}: ${wanted}`);
+    }
+  }
 });
 
 test('the mark is there, small and on its own', () => {

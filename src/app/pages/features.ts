@@ -13,7 +13,7 @@ import { COMING, GROUPS } from './feature-list.ts';
       <p class="kicker">Features</p>
       <h1>Everything the studio does</h1>
       <p class="lead">{{ count }} features in {{ groups.length }} parts: drawing, text and pictures, documents,
-        websites, games, precise CAD and buildings, 3D, the AI partner, and the people you make it with.</p>
+        websites, games, precise CAD and buildings, 3D, video and audio, the AI partner, and the people you make it with.</p>
     </header>
     <div class="features">
       <nav class="index" aria-label="Parts">
@@ -28,7 +28,7 @@ import { COMING, GROUPS } from './feature-list.ts';
             <header>
               <span class="icon"><gd-icon [name]="group.icon" /></span>
               <div>
-                <h2>{{ group.name }} @if (group.early) { <span class="badge">Early</span> }</h2>
+                <h2>{{ group.name }} @if (group.early) { <span class="badge">Early</span> } @if (group.fresh) { <span class="badge fresh">New</span> }</h2>
                 <p>{{ group.says }}</p>
               </div>
             </header>
@@ -69,6 +69,6 @@ export class Features {
   protected readonly studio = STUDIO;
 
   constructor() {
-    about('Features · Geeth Design', 'Everything Geeth Design does: drawing, text, pictures and AI art, documents and presentations, websites and live apps, games, precise CAD, 3D, VR and AR, and working together.', 'features/');
+    about('Features · Geeth Design', 'Everything Geeth Design does: drawing, text, pictures and AI art, documents and presentations, websites and live apps, games, precise CAD, 3D, video, audio and drone shots, and working together.', 'features/', { crumbs: [['Features', 'features/']] });
   }
 }

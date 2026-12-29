@@ -3,9 +3,9 @@
  * studio-api, socket, ai-api); numbers are the code's own. What is not built yet is only in COMING, said as coming.
  */
 export interface Feature { name: string; says: string }
-export interface Group { id: string; icon: string; name: string; says: string; early?: boolean; items: Feature[] }
+export interface Group { id: string; icon: string; name: string; says: string; early?: boolean; fresh?: boolean; items: Feature[] }
 /** One of the studio's workspaces: a kind of work, with its own page sizes and tools. */
-export interface Workspace { icon: string; name: string; says: string; group: string; early?: boolean }
+export interface Workspace { icon: string; name: string; says: string; group: string; early?: boolean; fresh?: boolean }
 
 export const WORKSPACES: Workspace[] = [
   { icon: 'art', name: 'Art', group: 'canvas', says: 'Posters, social posts, illustrations and logos.' },
@@ -15,6 +15,9 @@ export const WORKSPACES: Workspace[] = [
   { icon: 'boards', name: 'Team boards', group: 'together', says: 'Big boards for scrum planning, retrospectives, kanban, roadmaps and org charts, worked on together live.' },
   { icon: 'pencil', name: 'Drawings', group: 'canvas', says: 'Freehand sketches and doodles, with a brush that is smoothed for a Pencil or a finger.' },
   { icon: 'plans', name: 'Architecture and CAD', group: 'cad', says: 'Drawings to scale: house, floor, site and fence plans, permit sheets, and the building in 3D.' },
+  { icon: 'video', name: 'Video', group: 'video', fresh: true, says: 'Marketing videos, house tours and reels on a timeline, exported as MP4.' },
+  { icon: 'audio', name: 'Audio', group: 'video', fresh: true, says: 'Record or bring in sound, edit its waveform, and save it as WAV or M4A.' },
+  { icon: 'picture', name: 'Images', group: 'video', fresh: true, says: 'The pictures of a project in one gallery, ready to become a slideshow.' },
   { icon: 'gamepad', name: 'Games', group: 'games', early: true, says: 'Game boards, character sheets and level maps, with pieces that move and collide.' },
   { icon: 'kids', name: 'Kids zone', group: 'games', early: true, says: 'Coloring, art and sticker fun for the youngest designers.' },
 ];
@@ -24,7 +27,7 @@ export const COMING: Feature[] = [
   { name: 'Diagrams', says: 'Connectors that stay on their shapes, and shapes for flowcharts and mind maps.' },
   { name: 'Greeting cards and kids books', says: 'Ready to fill in, folded and bound the right way.' },
   { name: 'PDF editing', says: 'Open a PDF, write and draw on it, fill it in and sign it.' },
-  { name: 'GIFs and video', says: 'Any design with motion, saved as a GIF or a video.' },
+  { name: 'GIF export', says: 'Any design with motion, saved as a GIF.' },
   { name: 'Boards that work', says: 'Cards, columns and sticky notes for kanban and scrum.' },
   { name: 'Design systems', says: 'Components, design tokens and code for interfaces.' },
   { name: '3D for everything', says: '3D scenes and 3D text, not only buildings.' },
@@ -145,6 +148,21 @@ export const GROUPS: Group[] = [
     ],
   },
   {
+    id: 'video', icon: 'video', name: 'Video, audio and images', fresh: true,
+    says: 'New in the studio: fly a camera around the house you drew, then cut, score and export the film in the same place.',
+    items: [
+      { name: 'Drone shots', says: '155 automatic camera moves in 3D: orbits, reveals, flyovers, FPV, room-by-room glides and stories, with a live preview.' },
+      { name: '8 speed ramps', says: 'Even, gentle, reel beat, punch, launch, glide in, two beats and beat drop.' },
+      { name: 'Frame by frame to MP4', says: 'Every frame is drawn at its exact moment, up to 4K, and 8K where the browser can encode it.' },
+      { name: 'Every shape of screen', says: '16:9, 9:16, 1:1, 4:5 and 21:9, at 24, 30 or 60 frames a second.' },
+      { name: 'One video per room', says: 'A film of its own for every room of the plan, and a still picture of each.' },
+      { name: 'A marketing video in one click', says: 'An opener, the best rooms and a pull-away, with titles and original music cut to the beat.' },
+      { name: 'A video editor', says: 'A timeline to trim, split and speed-ramp, with transitions, looks, text and music, exported to MP4.' },
+      { name: 'An audio editor', says: 'Record or import, edit the waveform, fade in and out, and download WAV or M4A.' },
+      { name: 'Images and slideshows', says: 'A gallery of the project’s pictures; pick several and they become a slideshow on the timeline.' },
+    ],
+  },
+  {
     id: 'ai', icon: 'ai', name: 'An AI design partner',
     says: 'It asks what you want, draws on your page and makes pictures. Every change it makes is yours to keep or undo.',
     items: [
@@ -213,7 +231,7 @@ export const GROUPS: Group[] = [
     says: 'The studio looks the way you like it, and fits the kind of work you do.',
     items: [
       { name: 'More than 100 themes', says: 'Each in light and dark, with hundreds of palettes, typefaces and thousands of icons, from Geeth Theme.' },
-      { name: 'Nine workspaces', says: 'Art, business, documents, websites and apps, team boards, drawings, architecture, games and one for kids, each with its own sizes and tools.' },
+      { name: 'Twelve workspaces', says: 'Art, business, documents, websites and apps, team boards, drawings, architecture, video, audio, images, games and one for kids, each with its own sizes and tools.' },
     ],
   },
 ];

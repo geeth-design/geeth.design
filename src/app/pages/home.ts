@@ -2,8 +2,22 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { about, STUDIO } from '../about.ts';
+import { dateOf, minutesOf, POSTS } from '../blog/posts.ts';
+import { SITES } from '../company.ts';
+import { Flight } from '../parts/flight.ts';
+import { Fly } from '../parts/fly.ts';
 import { Icon } from '../parts/icon.ts';
 import { COMING, WORKSPACES } from './feature-list.ts';
+
+/** Some of the families of drone shots, each with a small drawing of its path around a house. */
+const MOVES = [
+  { name: 'Circle orbits', says: 'All the way round the house.', d: 'M12 40C12 26 88 26 88 40S12 54 12 40' },
+  { name: 'Lift and reveal', says: 'Start close, pull up and away.', d: 'M50 50C56 40 70 26 94 6' },
+  { name: 'Spirals', says: 'Circle while climbing or sinking.', d: 'M14 48C14 40 86 40 86 34S20 30 20 22 80 16 80 8' },
+  { name: 'FPV', says: 'Fast, low and banking.', d: 'M4 52C20 20 30 58 46 44S60 12 74 34s14 14 22-8' },
+  { name: 'Roof flyovers', says: 'Over the top.', d: 'M6 46C26 2 74 2 94 46' },
+  { name: 'Interior glides', says: 'A walk-height flight through the rooms.', d: 'M8 52C30 52 40 40 50 38s18 4 22 12' },
+];
 
 const DEVICES = [
   { icon: 'desktop', name: 'Computer', says: 'The whole studio in the browser, with the keyboard shortcuts of a drawing program. Nothing to install.' },
@@ -16,79 +30,68 @@ const DEVICES = [
 
 @Component({
   selector: 'gd-home',
-  imports: [Icon, RouterLink],
+  imports: [Flight, Fly, Icon, RouterLink],
   template: `
-    <section class="hero">
-      <div>
-        <p class="kicker">The design studio in your browser</p>
-        <h1>Design anything, on one canvas.</h1>
-        <p class="lead">Posters and cards, documents and presentations, websites and live apps, team boards, games, and
-          drawings exact enough to build from. With an AI partner and the people you work with.</p>
-        <p class="ways">
-          <a class="button big" [href]="studio">Open the studio</a>
-          <a class="button big quiet" routerLink="/features">See every feature</a>
-        </p>
-        <p class="small">Free to start · computer, tablet and phone</p>
+    <gd-flight />
+
+    <section class="band reel" id="video">
+      <header class="middle">
+        <p class="kicker">New in the studio</p>
+        <h2>Draw the house. Direct the film.</h2>
+        <p class="lead">Video, audio and images are now kinds of project. In 3D, the camera flies by itself; in the editor,
+          you have the last cut.</p>
+      </header>
+      <div class="deck">
+        <figure class="sheet editor" gdFly aria-label="The video editor: a picture above a timeline of clips, titles and music">
+          <div class="bar"><i></i><i></i><i></i><span>Video · House tour</span></div>
+          <div class="screen"><span>Lift and reveal from the front</span></div>
+          <div class="tracks" aria-hidden="true">
+            <p><b>Video</b><i style="--w: 3"></i><i style="--w: 2"></i><i style="--w: 4"></i><i style="--w: 2"></i></p>
+            <p class="titles"><b>Text</b><i style="--w: 3"></i><i class="gap" style="--w: 6"></i><i style="--w: 2"></i></p>
+            <p class="music"><b>Music</b><i style="--w: 11"></i></p>
+          </div>
+        </figure>
+        <ul class="figures-3d">
+          <li gdFly><b>155</b> <span>automatic camera moves: orbits, reveals, flyovers, FPV, room glides and stories</span></li>
+          <li gdFly><b>8</b> <span>speed ramps, with a live preview before you render</span></li>
+          <li gdFly><b>4K</b> <span>MP4, drawn frame by frame; 8K where the browser can encode it</span></li>
+          <li gdFly><b>5</b> <span>shapes of screen, 16:9 to 9:16, at 24, 30 or 60 fps</span></li>
+        </ul>
       </div>
-      <figure class="sheet" aria-label="A canvas in the studio">
-        <div class="bar"><i></i><i></i><i></i><span>My canvas · 100%</span></div>
-        <svg class="draw" viewBox="0 0 560 380" role="img"
-          aria-label="One canvas with a poster, a document, a phone app, a star, a cube, a floor plan and a brush stroke">
-          <g style="--d: 0.15s">
-            <rect class="box" x="30" y="28" width="150" height="206" rx="6" />
-            <rect class="fill-2" x="42" y="40" width="126" height="112" rx="4" />
-            <circle class="dot" cx="105" cy="88" r="24" />
-            <path class="ink" d="M48 140c18-14 34-14 52 0s34 14 52 0" />
-            <text class="room" x="105" y="180">Summer Fair</text>
-            <text class="area" x="105" y="200">June 14 · 10 am</text>
-          </g>
-          <g style="--d: 0.45s">
-            <rect class="box" x="200" y="28" width="140" height="206" rx="6" />
-            <path class="ink" d="M216 56h74" style="stroke-width: 5" />
-            <path class="ink" d="M216 80h108 M216 94h108 M216 108h86" />
-            <path class="thin" d="M216 128h108v84H216z M216 156h108 M216 184h108 M252 128v84 M288 128v84" />
-            <rect class="fill" x="216" y="128" width="108" height="28" />
-          </g>
-          <g style="--d: 0.75s">
-            <rect class="box" x="360" y="28" width="100" height="206" rx="16" />
-            <rect class="fill" x="372" y="50" width="76" height="52" rx="6" />
-            <path class="ink" d="M374 120h60 M374 134h44" />
-            <rect class="fill-2" x="372" y="150" width="35" height="30" rx="5" />
-            <rect class="fill-2" x="413" y="150" width="35" height="30" rx="5" />
-            <rect class="dot" x="376" y="196" width="68" height="20" rx="10" />
-          </g>
-          <g style="--d: 1.05s">
-            <path class="dot-2" d="M507 64l8.4 17 18.8 2.7-13.6 13.3 3.2 18.7L507 107l-16.8 8.8 3.2-18.7-13.6-13.3 18.8-2.7z" />
-            <rect class="sel" x="476" y="56" width="62" height="64" />
-            <rect class="handle" x="472" y="52" width="8" height="8" /><rect class="handle" x="534" y="52" width="8" height="8" />
-            <rect class="handle" x="472" y="116" width="8" height="8" /><rect class="handle" x="534" y="116" width="8" height="8" />
-          </g>
-          <g style="--d: 1.25s">
-            <path class="fill-2" d="M478 286l32-16 32 16v38l-32 16-32-16z" />
-            <path class="ink" style="stroke-width: 2" d="M478 286l32-16 32 16v38l-32 16-32-16z M478 286l32 16 32-16 M510 302v38" />
-          </g>
-          <path class="wall" pathLength="1" style="stroke-width: 4" d="M232 262H440V354H232Z M326 262V354 M232 306H326" />
-          <path class="door" d="M380 354V330" />
-          <path class="swing" d="M380 330A24 24 0 0 1 404 354" />
-          <text class="dim" x="336" y="252">24' 0"</text>
-          <path class="pen" pathLength="1" d="M44 330c16-42 42-46 58-14s38 34 58-6" />
-        </svg>
-      </figure>
+      <div class="moves">
+        @for (move of moves; track move.name) {
+          <article class="move" gdFly>
+            <svg viewBox="0 0 100 60" aria-hidden="true">
+              <path class="house" d="M38 46V30l12-10 12 10v16z" />
+              <path class="track" [attr.d]="move.d" />
+            </svg>
+            <h3>{{ move.name }}</h3>
+            <p>{{ move.says }}</p>
+          </article>
+        }
+      </div>
+      <div class="extras">
+        <article gdFly><h3>A marketing video in one click</h3><p>An opener, the best rooms and a pull-away, with titles and original music cut to the beat.</p></article>
+        <article gdFly><h3>One video per room</h3><p>Every room of the plan gets a film of its own, and a still picture too.</p></article>
+        <article gdFly><h3>Video, audio and images editors</h3><p>Trim, split and speed-ramp on a timeline; record and edit sound; turn pictures into a slideshow.</p></article>
+      </div>
+      <p class="ways center"><a class="button big quiet" routerLink="/features" fragment="video">Every video feature</a></p>
     </section>
 
     <section class="band" id="make">
       <header class="middle">
         <p class="kicker">What you can make</p>
-        <h2>One studio, nine kinds of work</h2>
+        <h2>One studio, twelve kinds of work</h2>
         <p class="lead">Pick a workspace and it brings the right sizes and tools, or start on a free canvas with no edges
           at all.</p>
       </header>
       <div class="cards">
         @for (w of workspaces; track w.name) {
-          <a class="card" routerLink="/features" [fragment]="w.group">
+          <a class="card" gdFly routerLink="/features" [fragment]="w.group">
             <span class="top-line">
               <span class="icon"><gd-icon [name]="w.icon" /></span>
               @if (w.early) { <span class="badge">Early</span> }
+              @if (w.fresh) { <span class="badge fresh">New</span> }
             </span>
             <h3>{{ w.name }}</h3>
             <p>{{ w.says }}</p>
@@ -112,7 +115,7 @@ const DEVICES = [
             <li>PDF, PowerPoint, Word and JPEG, or print</li>
           </ul>
         </div>
-        <figure class="sheet" aria-label="A chat with the assistant">
+        <figure class="sheet" gdFly aria-label="A chat with the assistant">
           <div class="bar"><i></i><i></i><i></i><span>Design partner</span></div>
           <div class="chat">
             <p class="me">A poster for the summer fair on June 14, with a big sun and bold type.</p>
@@ -135,7 +138,7 @@ const DEVICES = [
             <li>Maps, video, calendars and QR codes</li>
           </ul>
         </div>
-        <figure class="sheet" aria-label="A website on a desktop and a phone">
+        <figure class="sheet" gdFly aria-label="A website on a desktop and a phone">
           <div class="bar"><i></i><i></i><i></i><span>Preview · Desktop and phone</span></div>
           <svg class="draw" viewBox="0 0 520 320" role="img" aria-label="The same page drawn on a desktop screen and on a phone">
             <g style="--d: 0.1s">
@@ -174,7 +177,7 @@ const DEVICES = [
             <li>Walk it in 3D, VR and AR</li>
           </ul>
         </div>
-        <figure class="sheet" aria-label="A floor plan in the studio">
+        <figure class="sheet" gdFly aria-label="A floor plan in the studio">
           <div class="bar"><i></i><i></i><i></i><span>Ground floor · 1/4" = 1'-0"</span></div>
           <svg class="draw" viewBox="0 0 560 380" role="img" aria-label="A small house: living room, kitchen, two bedrooms and a bath">
             <rect class="fill" x="60" y="60" width="250" height="150" />
@@ -206,7 +209,7 @@ const DEVICES = [
       </header>
       <div class="devices">
         @for (d of devices; track d.name) {
-          <article class="device">
+          <article class="device" gdFly>
             <gd-icon [name]="d.icon" />
             <h3>{{ d.name }}</h3>
             <p>{{ d.says }}</p>
@@ -221,10 +224,10 @@ const DEVICES = [
         <h2>From an idea to something you can share</h2>
       </header>
       <ol class="steps">
-        <li><h3>Pick what to make</h3><p>A poster, a deck, a website, a board, a plan, or a free canvas with no edges.</p></li>
-        <li><h3>Design it</h3><p>Draw, type, bring in pictures and files, or tell the AI what you want and keep what you
+        <li gdFly><h3>Pick what to make</h3><p>A poster, a deck, a website, a board, a plan, or a free canvas with no edges.</p></li>
+        <li gdFly><h3>Design it</h3><p>Draw, type, bring in pictures and files, or tell the AI what you want and keep what you
           like.</p></li>
-        <li><h3>Share it</h3><p>Print it, export it, send a protected link, embed it in your website, or publish it
+        <li gdFly><h3>Share it</h3><p>Print it, export it, send a protected link, embed it in your website, or publish it
           live.</p></li>
       </ol>
     </section>
@@ -238,6 +241,42 @@ const DEVICES = [
       <ul class="coming">
         @for (c of coming; track c.name) {
           <li><gd-icon name="coming" /><b>{{ c.name }}</b><span>{{ c.says }}</span></li>
+        }
+      </ul>
+    </section>
+
+    <section class="band wash" id="blog">
+      <header>
+        <p class="kicker">Blog</p>
+        <h2>Notes from the studio</h2>
+      </header>
+      <ul class="posts">
+        @for (post of posts; track post.slug) {
+          <li gdFly>
+            <a class="post-card" [routerLink]="['/blog', post.slug]">
+              <p class="meta"><time [attr.datetime]="post.date">{{ date(post) }}</time> · {{ minutes(post) }} min read</p>
+              <h3>{{ post.title }}</h3>
+              <p>{{ post.description }}</p>
+            </a>
+          </li>
+        }
+      </ul>
+      <p class="ways center"><a class="button quiet" routerLink="/blog">All posts</a></p>
+    </section>
+
+    <section class="band" id="company">
+      <header class="middle">
+        <p class="kicker">The company</p>
+        <h2>Made by GEETH in Milwaukee</h2>
+        <p class="lead">Geeth Design is part of GEETH (Geeth LLC), founded in 2024. <a routerLink="/company">About the company</a>.</p>
+      </header>
+      <ul class="family">
+        @for (site of sites; track site.name) {
+          <li gdFly>
+            <p class="kicker">{{ site.kind }}</p>
+            <h3>@if (site.here) { <a routerLink="/">{{ site.name }}</a> } @else { <a [href]="site.url">{{ site.name }}</a> }</h3>
+            <p>{{ site.says }}</p>
+          </li>
         }
       </ul>
     </section>
@@ -257,10 +296,15 @@ export class Home {
   protected readonly workspaces = WORKSPACES;
   protected readonly devices = DEVICES;
   protected readonly coming = COMING;
+  protected readonly moves = MOVES;
+  protected readonly posts = POSTS.slice(0, 3);
+  protected readonly sites = SITES;
+  protected readonly date = dateOf;
+  protected readonly minutes = minutesOf;
 
   constructor() {
     about('Geeth Design · Design anything, on one canvas',
-      'An online design studio: posters, cards, documents, presentations, websites, team boards, games and precise CAD drawings, with an AI partner and live teamwork.',
+      'An online design studio: posters, documents, websites, team boards, games, precise CAD with 3D, and new video tools with drone shots, with an AI partner.',
       '');
   }
 }
