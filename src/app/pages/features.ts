@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { about, STUDIO } from '../about.ts';
 import { Icon } from '../parts/icon.ts';
-import { GROUPS } from './feature-list.ts';
+import { COMING, GROUPS } from './feature-list.ts';
 
 @Component({
   selector: 'gd-features',
@@ -12,14 +12,15 @@ import { GROUPS } from './feature-list.ts';
     <header class="page-head">
       <p class="kicker">Features</p>
       <h1>Everything the studio does</h1>
-      <p class="lead">{{ count }} features in {{ groups.length }} parts: from the first line of a plan to the drawings for
-        the permit office, the house in 3D and the people you build it with.</p>
+      <p class="lead">{{ count }} features in {{ groups.length }} parts: drawing, text and pictures, documents,
+        websites, games, precise CAD and buildings, 3D, the AI partner, and the people you make it with.</p>
     </header>
     <div class="features">
       <nav class="index" aria-label="Parts">
         @for (group of groups; track group.id) {
           <a routerLink="/features" [fragment]="group.id">{{ group.name }}</a>
         }
+        <a routerLink="/features" fragment="coming">Coming next</a>
       </nav>
       <div>
         @for (group of groups; track group.id) {
@@ -27,7 +28,7 @@ import { GROUPS } from './feature-list.ts';
             <header>
               <span class="icon"><gd-icon [name]="group.icon" /></span>
               <div>
-                <h2>{{ group.name }}</h2>
+                <h2>{{ group.name }} @if (group.early) { <span class="badge">Early</span> }</h2>
                 <p>{{ group.says }}</p>
               </div>
             </header>
@@ -38,22 +39,36 @@ import { GROUPS } from './feature-list.ts';
             </ul>
           </section>
         }
+        <section class="group" id="coming">
+          <header>
+            <span class="icon"><gd-icon name="coming" /></span>
+            <div>
+              <h2>Coming next</h2>
+              <p>On the way, and not in the studio yet.</p>
+            </div>
+          </header>
+          <ul class="coming">
+            @for (c of coming; track c.name) {
+              <li><gd-icon name="coming" /><b>{{ c.name }}</b><span>{{ c.says }}</span></li>
+            }
+          </ul>
+        </section>
         <section class="group closing">
           <h2>See it for yourself</h2>
-          <p class="lead">Open the studio and draw your first room.</p>
+          <p class="lead">Open the studio and make the first thing on your list.</p>
           <p class="ways"><a class="button big" [href]="studio">Open the studio</a></p>
         </section>
       </div>
     </div>
   `,
-  styles: `.group > header .card { padding: 0; border: 0; box-shadow: none; background: none; }`,
 })
 export class Features {
   protected readonly groups = GROUPS;
   protected readonly count = GROUPS.reduce((n, g) => n + g.items.length, 0);
+  protected readonly coming = COMING;
   protected readonly studio = STUDIO;
 
   constructor() {
-    about('Features · Geeth Design', 'Everything Geeth Design does: plans, construction, permit sheets, 3D, AI, sharing, devices and more.');
+    about('Features · Geeth Design', 'Everything Geeth Design does: drawing, text, pictures and AI art, documents and presentations, websites and live apps, games, precise CAD, 3D, VR and AR, and working together.', 'features/');
   }
 }

@@ -1,10 +1,15 @@
 # geeth.design
 
-The website of Geeth Design: what the studio does, for people who have not opened it yet.
+The website of Geeth Design, the design studio in the browser: one canvas for posters, cards, documents,
+presentations, websites and live apps, team boards, games, and precise CAD drawings, with an AI partner and live teamwork.
 Two pages, made ahead of time, and served by GitHub Pages:
 
-- **Home** (`/`): what the studio is, the six big parts, plans, 3D and the AI up close, the devices it works on, and how a house gets made.
-- **Features** (`/features`): every feature, in twelve parts, each with its own address (`/features#three-d`).
+- **Home** (`/`): what the studio is, the nine workspaces, the canvas, websites and precise CAD up close, the devices it
+  works on, how it works, and what is coming next.
+- **Features** (`/features/`): every feature, in parts, each with its own address (`/features/#cad`), and what is coming next.
+
+What the website says the studio does is in the studio's code. What is not built yet is only under **Coming next**
+(`COMING` in `src/app/pages/feature-list.ts`), and is said to be coming.
 
 It uses [Geeth Theme](https://github.com/geeth-core/theme) (`@geeth.io/theme`) for its colors, type and the theme menu in the top right, and starts in the studio's own look, Calmdraft.
 
@@ -19,13 +24,24 @@ npm test         # looks at the finished website: run it after npm run build
 
 | Where | What |
 |---|---|
-| `src/app/pages/feature-list.ts` | Every feature the website names. Change the studio, change this. |
+| `src/app/pages/feature-list.ts` | The workspaces, every feature and what is coming next. Change the studio, change this. |
 | `src/app/pages/home.ts` | The home page and its drawings |
 | `src/app/pages/features.ts` | The features page |
 | `src/app/parts/mark.ts`, `public/favicon.svg`, `public/logo.svg` | The mark |
 | `src/app/parts/icons.ts` | The website's own icons |
 | `src/styles.css` | The website's styles, all from the theme's tokens (`--g-*`) |
 | `tools/` | `licences.ts` writes licences.txt; `online.ts` gets it ready for GitHub Pages; `tell.ts` runs the tests on GitHub |
+
+## Search engines and link cards
+
+- Every page has its own title, description, one address (canonical), Open Graph and Twitter cards, and `robots`;
+  the 404 page is kept out of search.
+- `src/index.html` holds structured data (schema.org: Organization, WebSite, WebApplication).
+- `public/robots.txt`, `public/sitemap.xml`; `public/og.png` (1200 × 630) is the picture of a shared link;
+  `icon-32.png`, `icon-180.png` (home screen) and `icon-512.png`.
+- The pages are written for `https://geeth.design`. `npm run online` swaps in the real address (`SITE`), which the
+  workflow takes from GitHub Pages, so the github.io copy points at itself until the domain is set.
+- `npm test` checks all of it.
 
 ## The mark
 

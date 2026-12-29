@@ -43,10 +43,12 @@ jobs:
       - run: npm run build
       - uses: actions/configure-pages@v5
         id: pages
-      # The folder the website is in: / with a domain of its own, /<repository>/ without one.
+      # The folder the website is in (/ with a domain of its own, /<repository>/ without one), and its whole
+      # address, for search engines and link cards.
       - run: npm run online
         env:
           BASE: ${{ steps.pages.outputs.base_path }}/
+          SITE: ${{ steps.pages.outputs.base_url }}
       - run: node tools/tell.ts
       - uses: actions/upload-pages-artifact@v3
         with:

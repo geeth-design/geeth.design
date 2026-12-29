@@ -18,8 +18,8 @@ import { Mark } from './parts/mark.ts';
       </a>
       <nav aria-label="Pages">
         <a routerLink="/features" routerLinkActive="here" ariaCurrentWhenActive="page">Features</a>
-        <a routerLink="/" fragment="devices">Devices</a>
-        <a routerLink="/" fragment="how">How it works</a>
+        <a routerLink="/" fragment="make">What you can make</a>
+        <a routerLink="/" fragment="next">Coming next</a>
       </nav>
       <a class="button open" [href]="studio">Open the studio</a>
       <geeth-theme theme="calmdraft" font-folder="typefaces/"></geeth-theme>
@@ -28,13 +28,15 @@ import { Mark } from './parts/mark.ts';
     <footer class="bottom">
       <div>
         <a class="name" routerLink="/"><gd-mark /> <span>Geeth <b>Design</b></span></a>
-        <p>Design a house, from the first sketch to the permit set.<br />© 2026 Geeth LLC. All rights reserved.</p>
+        <p>Design anything, on one canvas.<br />© 2026 Geeth LLC. All rights reserved.</p>
       </div>
       <nav aria-label="More">
         <a routerLink="/features">Features</a>
+        <a routerLink="/features" fragment="canvas">Draw anything</a>
+        <a routerLink="/features" fragment="web">Websites and apps</a>
+        <a routerLink="/features" fragment="cad">Precise CAD drawing</a>
         <a routerLink="/features" fragment="ai">The AI partner</a>
-        <a routerLink="/features" fragment="three-d">3D and walkthroughs</a>
-        <a routerLink="/features" fragment="together">Working together</a>
+        <a routerLink="/" fragment="next">Coming next</a>
         <a [href]="studio">Open the studio</a>
         <a href="licences.txt">Licences</a>
       </nav>

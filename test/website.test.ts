@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { GROUPS } from '../src/app/pages/feature-list.ts';
+import { COMING, GROUPS, WORKSPACES } from '../src/app/pages/feature-list.ts';
 import { PATHS } from '../src/app/parts/icons.ts';
 
 const site = join(import.meta.dirname, '..', 'dist', 'website', 'browser');
@@ -56,6 +56,47 @@ test('the links out of the website go only to the studio', () => {
   }
 });
 
+const ESCAPE = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+
+test('search engines and link cards find what they need', () => {
+  const site_ = /<link rel="canonical" href="([^"]+)"/.exec(read(''))?.[1];
+  assert.ok(site_ && /^https:\/\//.test(site_), 'the home page has its one address');
+  const root = site_!.replace(/\/$/, '');
+  for (const page of pages) {
+    const html = read(page);
+    const name = page || 'home';
+    assert.ok(html.includes(`<link rel="canonical" href="${root}/${page ? page + '/' : ''}"`), `${name} has its own address`);
+    for (const tag of ['og:title', 'og:description', 'og:url', 'og:image', 'og:type', 'og:site_name']) {
+      assert.match(html, new RegExp(`<meta property="${tag}" content="[^"]+"`), `${name}: ${tag}`);
+    }
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image"/, `${name}: twitter:card`);
+    assert.match(html, /<meta name="robots" content="index, follow/, `${name} may be found`);
+    assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${name} has one main heading`);
+    const data = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
+    assert.ok(data, `${name} has structured data`);
+    const graph = JSON.parse(data!)['@graph'] as { '@type': string }[];
+    assert.deepEqual(graph.map((one) => one['@type']), ['Organization', 'WebSite', 'WebApplication']);
+  }
+  assert.match(read('404'), /<meta name="robots" content="noindex/, 'the 404 page is not to be found');
+  const sitemap = readFileSync(join(site, 'sitemap.xml'), 'utf8');
+  for (const page of pages) assert.ok(sitemap.includes(`<loc>${root}/${page ? page + '/' : ''}</loc>`), `the sitemap has ${page || 'home'}`);
+  assert.ok(readFileSync(join(site, 'robots.txt'), 'utf8').includes(`Sitemap: ${root}/sitemap.xml`));
+  for (const file of ['og.png', 'icon-32.png', 'icon-180.png', 'icon-512.png']) assert.ok(existsSync(join(site, file)), file);
+  const og = readFileSync(join(site, 'og.png'));
+  assert.deepEqual([og.readUInt32BE(16), og.readUInt32BE(20)], [1200, 630], 'the link card picture is 1200 × 630');
+});
+
+test('the home page shows every workspace, and says what is still coming', () => {
+  const html = read('');
+  for (const workspace of WORKSPACES) {
+    assert.ok(html.includes(ESCAPE(workspace.name)), workspace.name);
+    assert.ok(GROUPS.some((group) => group.id === workspace.group), `${workspace.name} leads to a part of the features page`);
+    assert.ok(PATHS[workspace.icon], `there is a drawing for ${workspace.icon}`);
+  }
+  for (const next of COMING) assert.ok(html.includes(ESCAPE(next.name)), next.name);
+  assert.ok(/Coming next/.test(html) && /not in the studio yet/.test(html), 'what is coming is said to be coming');
+});
+
 test('the features page shows every feature, and each part has its own drawing', () => {
   const html = read('features');
   const ids = GROUPS.map((group) => group.id);
@@ -65,10 +106,10 @@ test('the features page shows every feature, and each part has its own drawing',
     assert.ok(html.includes(`id="${group.id}"`), group.id);
     assert.ok(group.items.length > 0, `${group.id} has features`);
     for (const item of group.items) {
-      const name = item.name.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-      assert.ok(html.includes(name), `${group.id}: ${item.name}`);
+      assert.ok(html.includes(ESCAPE(item.name)), `${group.id}: ${item.name}`);
     }
   }
+  for (const next of COMING) assert.ok(html.includes(ESCAPE(next.name)), next.name);
   const count = GROUPS.reduce((sum, group) => sum + group.items.length, 0);
   assert.ok(html.includes(`${count} features`), `the page says how many: ${count}`);
 });

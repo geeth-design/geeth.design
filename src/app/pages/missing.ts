@@ -8,7 +8,7 @@ import { about } from '../about.ts';
   imports: [RouterLink],
   template: `
     <section class="plain">
-      <h1>This room is not on the plan</h1>
+      <h1>This page is not on the canvas</h1>
       <p>The address may have changed. <a routerLink="/">The home page</a> and <a routerLink="/features">every feature</a> are
         still where they were.</p>
     </section>
@@ -16,6 +16,6 @@ import { about } from '../about.ts';
 })
 export class Missing {
   constructor() {
-    about('Not found · Geeth Design', 'There is no page with this address.');
+    about('Not found · Geeth Design', 'There is no page with this address.', '404', { hidden: true });
   }
 }
