@@ -37,6 +37,7 @@ npm test         # looks at the finished website: run it after npm run build
 | `src/app/parts/icons.ts` | The website's own icons |
 | `src/styles.css` | The website's styles, all from the theme's tokens (`--g-*`) |
 | `tools/` | `seo.ts` writes robots.txt, sitemap.xml, the feed and the llms files; `licences.ts` writes licences.txt; `online.ts` gets it ready for GitHub Pages; `tell.ts` runs the tests on GitHub |
+| `tools/film/` | The home page's background film, drawn in code: `node tools/film/make.mjs` (after `npm i --no-save playwright-core`; uses the installed Chrome) renders `public/film/` and plays every file back to check it |
 
 ## Search engines and link cards
 

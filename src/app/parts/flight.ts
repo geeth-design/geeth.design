@@ -1,12 +1,14 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { STUDIO } from '../company.ts';
 import { drawScene, type Palette } from './scene.ts';
 
 /**
- * The opening of the home page: a tall stretch whose picture stays on screen while the visitor scrolls, from the plan
- * to the flight around the finished house. The words are all in the page; without scripts or with reduced motion they
+ * The opening of the home page: a tall stretch whose picture stays on screen while the visitor scrolls. It opens on
+ * a film about digital art (made in code, tools/film), which gives way to the drawing: from the plan to the flight
+ * around the finished house. The film can be paused, rests while out of sight, and isn't loaded at all for visitors
+ * who ask for reduced motion or less data. The words are all in the page; without scripts or with reduced motion they
  * simply follow one another beside a still picture.
  */
 @Component({
@@ -15,7 +17,14 @@ import { drawScene, type Palette } from './scene.ts';
   template: `
     <div class="flight">
       <div class="stage">
+        <video #film class="film" muted loop playsinline preload="none" poster="film/digital-art.webp" aria-hidden="true" tabindex="-1">
+          <source src="film/digital-art-720.mp4" type="video/mp4" media="(max-width: 60rem)" />
+          <source src="film/digital-art-1080.mp4" type="video/mp4" />
+        </video>
         <canvas #canvas aria-hidden="true"></canvas>
+        <button type="button" class="film-pause" [attr.aria-pressed]="paused()" (click)="togglePause()">
+          {{ paused() ? 'Play the film' : 'Pause the film' }}
+        </button>
         <div class="chapters">
           <div class="chapter first">
             <p class="kicker">The design studio in your browser</p>
@@ -58,6 +67,16 @@ export class Flight {
   protected readonly studio = STUDIO;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly film = viewChild.required<ElementRef<HTMLVideoElement>>('film');
+  /** The visitor paused the film. */
+  protected readonly paused = signal(false);
+  /** Applies play or pause to the film at once (set while the opening is running). */
+  private steerNow = () => {};
+
+  protected togglePause(): void {
+    this.paused.set(!this.paused());
+    this.steerNow();
+  }
   private readonly frameText = viewChild.required<ElementRef<HTMLElement>>('frame');
 
   constructor() {
@@ -83,6 +102,23 @@ export class Flight {
       return { ink: get('--ink'), faint: get('--faint'), accent: get('--accent'), second: get('--second'), panel: get('--panel'), page: get('--page') };
     };
     let palette = colors(), width = 0, height = 0, shown = -1, frame = 0, visible = true, last = -1;
+    const film = this.film().nativeElement;
+    film.muted = true;
+    const lessData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    /** The film plays at the very top and is gone by the time the plan has begun. */
+    const filmShare = (p: number) => (still.matches || lessData() ? 0 : 1 - Math.min(1, Math.max(0, (p - 0.03) / 0.1)));
+    let share = 1;
+    const steer = (next: number) => {
+      share = next;
+      stage.style.setProperty('--film', share.toFixed(3));
+      stage.classList.toggle('filmed', share > 0.01);
+      const play = share > 0.01 && visible && !document.hidden && !this.paused();
+      if (play && film.paused) {
+        film.preload = 'auto';
+        film.play().catch(() => {}); // A browser may refuse; the still picture stays.
+      } else if (!play && !film.paused) film.pause();
+    };
+    this.steerNow = () => steer(share);
 
     const progress = () => {
       const top = parseFloat(getComputedStyle(stage).top) || 0;
@@ -107,9 +143,11 @@ export class Flight {
       const target = still.matches ? 0.58 : progress();
       shown = shown < 0 || still.matches || Math.abs(target - shown) < 0.001 ? target : shown + (target - shown) * 0.16;
       words(target);
+      steer(filmShare(shown));
       drawScene(ctx, width, height, shown, still.matches ? 0 : time, palette);
       this.frameText().nativeElement.textContent = `Frame ${String(1 + Math.round(shown * 899)).padStart(4, '0')} / 0900`;
       if (visible && !still.matches && !document.hidden) frame = requestAnimationFrame(paint);
+      else steer(0);
     };
     const ask = () => { frame ||= requestAnimationFrame(paint); };
     const size = () => {
@@ -135,6 +173,7 @@ export class Flight {
     size();
     return () => {
       cancelAnimationFrame(frame);
+      film.pause();
       resize.disconnect();
       seen.disconnect();
       theme.disconnect();
