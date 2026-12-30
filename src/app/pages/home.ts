@@ -267,7 +267,7 @@ const DEVICES = [
     <section class="band" id="company">
       <header class="middle">
         <p class="kicker">The company</p>
-        <h2>Made by GEETH in Milwaukee</h2>
+        <h2>Made by GEETH in Waukesha</h2>
         <p class="lead">Geeth Design is part of GEETH (Geeth LLC), founded in 2024. <a routerLink="/company">About the company</a>.</p>
       </header>
       <ul class="family">

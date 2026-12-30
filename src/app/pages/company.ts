@@ -13,7 +13,7 @@ import { Fly } from '../parts/fly.ts';
       <p class="kicker">Company</p>
       <h1>Geeth Design is made by GEETH</h1>
       <p class="lead">GEETH, legally {{ company.legalName }} ({{ company.name }}), is a business and technology company in
-        Milwaukee, Wisconsin, founded in {{ company.founded }}. Geeth Design is its design studio in the browser.</p>
+        Waukesha, Wisconsin, founded in {{ company.founded }}. Geeth Design is its design studio in the browser.</p>
     </header>
     <section class="band">
       <h2>Four websites, one company</h2>
@@ -53,6 +53,6 @@ export class Company {
   protected readonly sites = SITES;
 
   constructor() {
-    about('Company · Geeth Design', 'Geeth Design is made by GEETH (Geeth LLC), a business and technology company in Milwaukee, Wisconsin, founded in 2024. Address, contact and its four websites.', 'company/', { crumbs: [['Company', 'company/']] });
+    about('Company · Geeth Design', 'Geeth Design is made by GEETH (Geeth LLC), a business and technology company in Waukesha, Wisconsin, founded in 2024. Address, contact and its four websites.', 'company/', { crumbs: [['Company', 'company/']] });
   }
 }

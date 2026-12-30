@@ -1,7 +1,7 @@
 // Makes the finished website ready for GitHub Pages: BASE=/folder/ SITE=https://host/folder npm run online
 // BASE is the folder in which it will be, or / for a domain of its own.
 // SITE is its whole address, for search engines, AI assistants and link cards (canonical, sitemap, robots, feed, llms):
-// https://geeth-design.github.io/geeth.design if not set.
+// https://geeth.design if not set.
 
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

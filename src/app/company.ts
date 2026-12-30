@@ -4,10 +4,10 @@
  */
 
 /**
- * The address the pages are written with; tools/online.ts swaps it for the real one (SITE) when the website goes online
- * somewhere else. (geeth.design itself leads to the studio today, so it is not this website's address.)
+ * The address the pages are written with: the website's own domain. tools/online.ts swaps it for the real one (SITE)
+ * when the website goes online somewhere else.
  */
-export const SITE = 'https://geeth-design.github.io/geeth.design';
+export const SITE = 'https://geeth.design';
 
 /** Where the studio itself is. */
 export const STUDIO = 'https://studio.geeth.design';
@@ -17,10 +17,10 @@ export const COMPANY = {
   name: 'Geeth LLC',
   legalName: 'Geeth Limited Liability Co.',
   founded: '2024',
-  street: '3810 S Cherokee Way',
-  city: 'Milwaukee',
+  street: '1431 Mohican Trl',
+  city: 'Waukesha',
   region: 'WI',
-  postalCode: '53221',
+  postalCode: '53189',
   country: 'US',
   countryName: 'USA',
   email: 'admin@geeth.consulting',

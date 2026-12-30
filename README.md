@@ -47,12 +47,12 @@ npm test         # looks at the finished website: run it after npm run build
   BreadcrumbList, BlogPosting).
 - `npm run build` writes `robots.txt` (search engines and AI crawlers welcome by name), `sitemap.xml`, `blog/feed.xml`,
   `llms.txt` and `llms-full.txt` (`tools/seo.ts`).
-- Crawlers read robots.txt and llms.txt only at the root of a host. While the website is in a github.io folder, submit
-  the sitemap in Google Search Console and Bing Webmaster Tools; a domain of its own puts these files at the root.
+- Crawlers read robots.txt and llms.txt only at the root of a host. On geeth.design they are at the root; submit the
+  sitemap (https://geeth.design/sitemap.xml) in Google Search Console and Bing Webmaster Tools.
 - `public/og.png` (1200 × 630) is the picture of a shared link;
   `icon-32.png`, `icon-180.png` (home screen) and `icon-512.png`.
-- The pages are written for `https://geeth-design.github.io/geeth.design`. `npm run online` swaps in the real address
-  (`SITE`), which the workflow takes from GitHub Pages. (geeth.design leads to the studio today.)
+- The pages are written for `https://geeth.design`. `npm run online` swaps in the real address
+  (`SITE`), which the workflow takes from GitHub Pages.
 - `npm test` checks all of it.
 
 ## The mark

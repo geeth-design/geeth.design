@@ -29,6 +29,6 @@ jobs:
       - run: npm run build
       - run: npm run online
         env:
-          BASE: /geeth.design/
-          SITE: https://geeth-design.github.io/geeth.design
+          BASE: /
+          SITE: https://geeth.design
       - run: node tools/tell.ts
